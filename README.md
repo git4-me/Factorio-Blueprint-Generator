@@ -73,6 +73,9 @@ If the server runs at port 5000 on localhost, the API documentation
 can be read at http://localhost:5000/ui
 
 
+# Factorio Wiki
+
+https://wiki.factorio.com
 
 
 # Overall Project Architecture

@@ -188,8 +188,8 @@ class LocatedMachine(FactoryNode):
     "A data class to store a machine and its position"
 
     def __init__(self, machine: Machine, position=None):
-        # Items pr second - True to make it calculate actual value.
-        flow_by_item = machine.flows(True).byItem
+        # Items pr second - get the actual flow values for this single machine instance
+        flow_by_item = machine.flows().byItem
 
         super().__init__(
             position=position,
@@ -437,7 +437,19 @@ def place_on_site(site: 'ConstructionSite', machines: List[LocatedMachine], path
             machine = lm.machine
             site.add_entity(machine.name, lm.position, 0, machine.recipe.name)
         else:
-            site.add_entity(lm.name, lm.position, 0)
+            # This is a Port - add request filters if it's a requester chest
+            request_filters = None
+            if lm.name == 'logistic-chest-requester' and len(lm.unused_output) > 0:
+                # For requester chests, set request filters for items it should request
+                request_filters = []
+                for idx, (item_type, rate) in enumerate(lm.unused_output.items()):
+                    item_name = item_type.name if hasattr(item_type, 'name') else str(item_type)
+                    request_filters.append({
+                        'index': idx + 1,
+                        'name': item_name,
+                        'count': max(1, int(rate * 10))  # Request enough to cover ~10 seconds
+                    })
+            site.add_entity(lm.name, lm.position, 0, request_filters=request_filters)
     for target in machines:
         for source in target.getConnections():
             try:
@@ -628,10 +640,13 @@ def find_path(
         # If no start or end squares exist, no route can be made.
         if len(fac_coordinates[i]) == 0:
             log.debug(f"Could not find any valid {'start' if i == 0 else 'end'} square")
-            return None
+            return []
 
     fac_finder = A_star(site,fac_coordinates[0],fac_coordinates[1], illegal_coordinates_dicts[0], illegal_coordinates_dicts[1])
     fac_path = fac_finder.find_path(True, path_visualizer)
+    if fac_path is None:
+        log.debug("A* pathfinding returned None")
+        return []
     log.debug("nodecount: " + str(len(fac_path)))
     for node in fac_path:
         log.debug(node)
