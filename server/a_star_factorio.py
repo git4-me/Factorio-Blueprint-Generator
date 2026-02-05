@@ -39,6 +39,8 @@ class A_star:
             isinstance(i, tuple) for i in end_positions
         ):
             raise TypeError("end_positions must be a list of tuples")
+        if start_node_illegal_neighbors is None:
+            start_node_illegal_neighbors = {}
         if not isinstance(start_node_illegal_neighbors, dict):
             raise TypeError("start_node_illegal_neighbors must be a dictionary")
         if not isinstance(end_node_illegal_neighbors, dict):

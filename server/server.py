@@ -10,6 +10,10 @@ import factoriocalc.presets as fcc
 import layout
 import solver
 
+def get_status():
+    '''Health check endpoint'''
+    return jsonify({'status': 'Server is running'}), 200
+
 # Set up logging
 logging.basicConfig(filename='server.log', level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger()
@@ -108,4 +112,4 @@ def find_blueprint_flow():
     return jsonify(result)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+    app.run(host='0.0.0.0', port=5011)

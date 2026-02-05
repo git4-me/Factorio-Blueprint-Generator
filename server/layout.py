@@ -160,6 +160,7 @@ ENTITY_SIZE = {
 
 def factoriocalc_entity_size(machine_name):
     import factoriocalc
+    factoriocalc.setGameConfig("v2.0")
     machine_class = factoriocalc.mchByName.get(machine_name)
     if machine_class is None:
         return None

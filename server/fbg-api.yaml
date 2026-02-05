@@ -8,6 +8,21 @@ info:
     url: https://github.com/Buildasaurus/Factorio-Blueprint-Generator/blob/main/LICENSE
   version: 0.0.1
 paths:
+  /:
+    get:
+      summary: Health check
+      description: Returns server status
+      operationId: server.get_status
+      responses:
+        '200':
+          description: Server is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
   /process:
     post:
       summary: Process some input
